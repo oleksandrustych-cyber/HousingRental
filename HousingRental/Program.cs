@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Text;
+
 namespace HousingRental
 {
     internal class Program
@@ -7,7 +8,13 @@ namespace HousingRental
         static void Main(string[] args)
         {
             Console.OutputEncoding = Encoding.UTF8;
+
+            const int Capacity = 100;
+            double[] rentPrices = new double[Capacity];
+            int count = 0;
+
             bool running = true;
+
             while (running)
             {
                 ShowMenu();
@@ -16,11 +23,35 @@ namespace HousingRental
 
                 switch (choice)
                 {
-                    case "1": ShowAbout(); Pause(); break;
-                    case "2": ShowRentTable(); Pause(); break;
-                    case "3": ShowRoomsTable(); Pause(); break;
-                    case "0": running = false; break;
-                    default: Console.WriteLine("Немає такого пункту."); Pause(); break;
+                    case "1":
+                        ShowAbout();
+                        Pause();
+                        break;
+                    case "2":
+                        ShowRentTable();
+                        Pause();
+                        break;
+                    case "3":
+                        ShowRoomsTable();
+                        Pause();
+                        break;
+                    case "4":
+                        double newPrice = ReadDouble("Введіть ціну оренди (грн, від 1000 до 500000): ", 1000.0, 500000.0);
+                        AddPrice(rentPrices, ref count, newPrice, Capacity);
+                        Console.WriteLine($"Кількість записів у Main після додавання: {count}");
+                        Pause();
+                        break;
+                    case "5":
+                        PrintPrices(rentPrices, count);
+                        Pause();
+                        break;
+                    case "0":
+                        running = false;
+                        break;
+                    default:
+                        Console.WriteLine("Немає такого пункту.");
+                        Pause();
+                        break;
                 }
             }
             Console.WriteLine("До побачення.");
@@ -31,6 +62,8 @@ namespace HousingRental
             Console.WriteLine("1 - довідка про тему");
             Console.WriteLine("2 - таблиця вартості оренди від площі");
             Console.WriteLine("3 - таблиця квартир по районах");
+            Console.WriteLine("4 - додати ціну оренди");
+            Console.WriteLine("5 - показати всі ціни оренди");
             Console.WriteLine("0 - вихід");
             Console.Write("Ваш вибір: ");
         }
@@ -63,19 +96,16 @@ namespace HousingRental
             {
                 Console.Write(prompt);
                 string input = Console.ReadLine();
-
                 if (!int.TryParse(input, out int value))
                 {
                     Console.WriteLine("Помилка: введіть ціле число.");
                     continue;
                 }
-
                 if (value < min || value > max)
                 {
                     Console.WriteLine($"Помилка: число має бути від {min} до {max}.");
                     continue;
                 }
-
                 return value;
             }
         }
@@ -85,7 +115,6 @@ namespace HousingRental
             {
                 Console.Write(prompt);
                 string input = Console.ReadLine();
-
                 if (!double.TryParse(input, out double value))
                 {
                     Console.WriteLine("Помилка: введіть дійсне число.");
@@ -104,15 +133,12 @@ namespace HousingRental
         {
             return area * pricePerSqm;
         }
-
-        // Зчитування параметрів і запуск побудови таблиці оренди
         static void ShowRentTable()
         {
             Console.WriteLine("Вартість оренди залежно від площі\n");
             double from = ReadDouble("Початкова площа (м², від 10 до 500): ", 10.0, 500.0);
             double to = ReadDouble($"Кінцева площа (м², від {from} до 1000): ", from, 1000.0);
             double step = ReadDouble("Крок зміни площі (від 0,5 до 100): ", 0.5, 100.0);
-
             Console.WriteLine();
             PrintRentTable(from, to, step);
         }
@@ -131,8 +157,6 @@ namespace HousingRental
                 Console.WriteLine($"{area,9:F2}{price,12:F2}");
             }
         }
-
-        // Зчитування розмірів і запуск побудови таблиці квартир по районах
         static void ShowRoomsTable()
         {
             Console.WriteLine("Кількість квартир по районах\n");
@@ -148,8 +172,6 @@ namespace HousingRental
                 Console.WriteLine("Немає даних для виведення.");
                 return;
             }
-
-            // Виведення заголовка таблиці
             Console.Write($"{"",-10}");
             for (int col = 1; col <= cols; col++)
             {
@@ -160,6 +182,7 @@ namespace HousingRental
             {
                 int rowSum = 0;
                 Console.Write($"{"Район " + row,-10}");
+
                 for (int col = 1; col <= cols; col++)
                 {
                     int count = row + col;
@@ -181,7 +204,35 @@ namespace HousingRental
                 total += colSum;
                 Console.Write($"{colSum,10}");
             }
+
             Console.WriteLine($"{total,10}");
+        }
+        static void AddPrice(double[] values, ref int count, double newValue, int capacity)
+        {
+            if (count >= capacity)
+            {
+                Console.WriteLine("Місця більше немає: масив заповнений.");
+                return;
+            }
+            values[count] = newValue;
+            count++;
+            Console.WriteLine($"Додано запис №{count}: {newValue:F2} грн.");
+        }
+        static void PrintPrices(double[] values, int count)
+        {
+            if (count == 0)
+            {
+                Console.WriteLine("Список цін оренди порожній.");
+                return;
+            }
+
+            Console.WriteLine($"{"№",4} | {"Ціна оренди, грн",16}");
+            Console.WriteLine("-----+------------------");
+
+            for (int i = 0; i < count; i++)
+            {
+                Console.WriteLine($"{i + 1,4} | {values[i],16:F2}");
+            }
         }
     }
 }
