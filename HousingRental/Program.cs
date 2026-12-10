@@ -33,7 +33,7 @@ namespace HousingRental
                         Pause();
                         break;
                     case "3":
-                        Console.WriteLine("Поки не зроблено.");
+                        ShowRoomsTable();
                         Pause();
                         break;
                     case "0":
@@ -89,6 +89,65 @@ namespace HousingRental
                 double price = area * 200;
                 Console.WriteLine($"{area,10:F2}{price,12:F2}");
             }
+        }
+
+        static void ShowRoomsTable()
+        {
+            Console.WriteLine("Кількість квартир по районах\n");
+
+            Console.Write("Кількість районів (рядків): ");
+            if (!int.TryParse(Console.ReadLine(), out int rows) || rows <= 0)
+            {
+                Console.WriteLine("Помилка: введіть число більше нуля.");
+                return;
+            }
+
+            Console.Write("Кількість варіантів кімнат (стовпців): ");
+            if (!int.TryParse(Console.ReadLine(), out int cols) || cols <= 0)
+            {
+                Console.WriteLine("Помилка: введіть число більше нуля.");
+                return;
+            }
+
+            Console.WriteLine();
+
+            Console.Write("          ");
+            for (int col = 1; col <= cols; col++)
+            {
+                Console.Write($"{col + " кімн.",10}");
+            }
+            Console.WriteLine($"{"Разом",10}");
+
+            for (int row = 1; row <= rows; row++)
+            {
+                int rowSum = 0;
+                Console.Write($"{"Район " + row,-10}");
+
+                for (int col = 1; col <= cols; col++)
+                {
+                    int count = row + col;
+                    rowSum += count;
+                    Console.Write($"{count,10}");
+                }
+
+                Console.WriteLine($"{rowSum,10}");
+            }
+
+            Console.Write($"{"Разом",-10}");
+            int total = 0;
+
+            for (int col = 1; col <= cols; col++)
+            {
+                int colSum = 0;
+                for (int row = 1; row <= rows; row++)
+                {
+                    colSum += row + col;
+                }
+                total += colSum;
+                Console.Write($"{colSum,10}");
+            }
+
+            Console.WriteLine($"{total,10}");
         }
     }
 }
