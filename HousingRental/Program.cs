@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Text;
-
 namespace HousingRental
 {
     internal class Program
@@ -8,13 +7,10 @@ namespace HousingRental
         static void Main(string[] args)
         {
             Console.OutputEncoding = Encoding.UTF8;
-
             const int Capacity = 100;
             double[] rentPrices = new double[Capacity];
             int count = 0;
-
             bool running = true;
-
             while (running)
             {
                 ShowMenu();
@@ -45,6 +41,14 @@ namespace HousingRental
                         PrintPrices(rentPrices, count);
                         Pause();
                         break;
+                    case "6":
+                        ShowStatistics(rentPrices, count);
+                        Pause();
+                        break;
+                    case "7":
+                        ShowValueVsReferenceDemo();
+                        Pause();
+                        break;
                     case "0":
                         running = false;
                         break;
@@ -54,6 +58,7 @@ namespace HousingRental
                         break;
                 }
             }
+
             Console.WriteLine("До побачення.");
         }
         static void ShowMenu()
@@ -64,6 +69,8 @@ namespace HousingRental
             Console.WriteLine("3 - таблиця квартир по районах");
             Console.WriteLine("4 - додати ціну оренди");
             Console.WriteLine("5 - показати всі ціни оренди");
+            Console.WriteLine("6 - показати статистику");
+            Console.WriteLine("7 - дослід: значимий і посилальний типи");
             Console.WriteLine("0 - вихід");
             Console.Write("Ваш вибір: ");
         }
@@ -139,6 +146,7 @@ namespace HousingRental
             double from = ReadDouble("Початкова площа (м², від 10 до 500): ", 10.0, 500.0);
             double to = ReadDouble($"Кінцева площа (м², від {from} до 1000): ", from, 1000.0);
             double step = ReadDouble("Крок зміни площі (від 0,5 до 100): ", 0.5, 100.0);
+
             Console.WriteLine();
             PrintRentTable(from, to, step);
         }
@@ -182,7 +190,6 @@ namespace HousingRental
             {
                 int rowSum = 0;
                 Console.Write($"{"Район " + row,-10}");
-
                 for (int col = 1; col <= cols; col++)
                 {
                     int count = row + col;
@@ -193,7 +200,6 @@ namespace HousingRental
             }
             Console.Write($"{"Разом",-10}");
             int total = 0;
-
             for (int col = 1; col <= cols; col++)
             {
                 int colSum = 0;
@@ -204,7 +210,6 @@ namespace HousingRental
                 total += colSum;
                 Console.Write($"{colSum,10}");
             }
-
             Console.WriteLine($"{total,10}");
         }
         static void AddPrice(double[] values, ref int count, double newValue, int capacity)
@@ -225,7 +230,6 @@ namespace HousingRental
                 Console.WriteLine("Список цін оренди порожній.");
                 return;
             }
-
             Console.WriteLine($"{"№",4} | {"Ціна оренди, грн",16}");
             Console.WriteLine("-----+------------------");
 
@@ -233,6 +237,77 @@ namespace HousingRental
             {
                 Console.WriteLine($"{i + 1,4} | {values[i],16:F2}");
             }
+        }
+        // Пошук найбільшої ціни та її номера через out
+        static void FindMaxPrice(double[] values, int count, out double maxPrice, out int maxNumber)
+        {
+            if (count <= 0)
+            {
+                maxPrice = 0;
+                maxNumber = -1;
+                return;
+            }
+            maxPrice = values[0];
+            maxNumber = 1;
+
+            for (int i = 1; i < count; i++)
+            {
+                if (values[i] > maxPrice)
+                {
+                    maxPrice = values[i];
+                    maxNumber = i + 1;
+                }
+            }
+        }
+        static void CalculateStatistics(double[] values, int count, out double sum, out double average)
+        {
+            sum = 0;
+            for (int i = 0; i < count; i++)
+            {
+                sum += values[i];
+            }
+
+            average = count > 0 ? sum / count : 0;
+        }
+        static void ShowStatistics(double[] values, int count)
+        {
+            if (count == 0)
+            {
+                Console.WriteLine("Список порожній. Немає даних для статистики.");
+                return;
+            }
+            CalculateStatistics(values, count, out double sum, out double average);
+            FindMaxPrice(values, count, out double maxPrice, out int maxNumber);
+            Console.WriteLine("=== Статистика цін оренди ===");
+            Console.WriteLine($"Кількість записів: {count}");
+            Console.WriteLine($"Загальна сума: {sum:F2} грн");
+            Console.WriteLine($"Середня ціна: {average:F2} грн");
+            Console.WriteLine($"Найвища ціна: {maxPrice:F2} грн (запис №{maxNumber})");
+        }
+        static void TryChangeInt(int price)
+        {
+            price = price + 1000;
+            Console.WriteLine($"Всередині TryChangeInt: price = {price}");
+        }
+        static void ChangeFirstElement(int[] prices)
+        {
+            prices[0] = prices[0] + 1000;
+            Console.WriteLine($"Всередині ChangeFirstElement: prices[0] = {prices[0]}");
+        }
+
+        // Виведення результатів 
+        static void ShowValueVsReferenceDemo()
+        {
+            Console.WriteLine("=== Дослід: значимий і посилальний типи ===\n");
+
+            int singlePrice = 5000;
+            Console.WriteLine($"До виклику TryChangeInt: singlePrice = {singlePrice}");
+            TryChangeInt(singlePrice);
+            Console.WriteLine($"Після виклику TryChangeInt: singlePrice = {singlePrice}\n");
+            int[] samplePrices = { 5000, 7000, 9000 };
+            Console.WriteLine($"До виклику ChangeFirstElement: samplePrices[0] = {samplePrices[0]}");
+            ChangeFirstElement(samplePrices);
+            Console.WriteLine($"Після виклику ChangeFirstElement: samplePrices[0] = {samplePrices[0]}");
         }
     }
 }
