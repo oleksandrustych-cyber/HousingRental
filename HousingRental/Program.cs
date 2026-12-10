@@ -32,9 +32,12 @@ namespace HousingRental
                 switch (choice)
                 {
                     case "1":
-                        Console.WriteLine("Виведення таблиці: поки не зроблено.");
+                        PrintAllListings(
+                            ids, addresses, rooms, areas, floors,
+                            monthlyPrices, publishDates, isRented, districtIds, count);
                         Pause();
                         break;
+
                     case "2":
                         AddListing(
                             ids, addresses, rooms, areas, floors,
@@ -42,6 +45,7 @@ namespace HousingRental
                             ref count, ref nextId, Capacity);
                         Pause();
                         break;
+
                     case "3":
                     case "4":
                     case "5":
@@ -49,28 +53,34 @@ namespace HousingRental
                     case "7":
                     case "8":
                     case "9":
-                        Console.WriteLine("Цей пункт меню поки не зроблено.");
+                        Console.WriteLine("Поки не зроблено.");
                         Pause();
                         break;
 
                     case "10":
-                        Console.WriteLine("Заповнення тестовими даними: поки не зроблено.");
+                        SeedTestListings(
+                            ids, addresses, rooms, areas, floors,
+                            monthlyPrices, publishDates, isRented, districtIds,
+                            ref count, ref nextId, Capacity);
                         Pause();
                         break;
+
                     case "0":
                         running = false;
-                        Console.WriteLine("Завершення роботи програми.");
+                        Console.WriteLine("Вихід з програми.");
                         break;
+
                     default:
-                        Console.WriteLine("Невідомий пункт меню. Оберіть число від 0 до 10.");
+                        Console.WriteLine("Невірний пункт меню. Оберіть від 0 до 10.");
                         Pause();
                         break;
                 }
             }
         }
+
         static void PrintMenu()
         {
-            Console.WriteLine("=== Оренда житла (Варіант 27) ===");
+            Console.WriteLine("= Оренда житла (Варіант 27) =");
             Console.WriteLine("1  — показати всі оголошення        6  — зведена таблиця");
             Console.WriteLine("2  — додати оголошення              7  — зберегти у файл");
             Console.WriteLine("3  — знайти за умовою               8  — завантажити з файлу");
@@ -94,20 +104,20 @@ namespace HousingRental
         {
             if (count == capacity)
             {
-                Console.WriteLine("Сховище заповнене (максимум 100 записів). Додавання неможливе.");
+                Console.WriteLine("Сховище заповнене.");
                 return;
             }
-
-            Console.WriteLine("= Додавання нового оголошення=");
-            // Спершу збираємо всі поля у локальні змінні
+            Console.WriteLine("= Нове оголошення =");
             string address = ReadText("Адреса (мін. 2 символи): ", 2);
             int roomCount = ReadInt("Кількість кімнат (1-20): ", 1, 20);
             double area = ReadDouble("Площа, м2 (10-1000): ", 10, 1000);
             int floor = ReadInt("Поверх (1-50): ", 1, 50);
             double price = ReadDouble("Ціна за місяць, грн (1000-1000000): ", 1000, 1000000);
             DateTime publishDate = ReadDate("Дата публікації (дд.мм.рррр): ");
-            bool rented = ReadBool("Чи здано зараз (так/ні): ");
-            int districtId = ReadInt("Код району з довідника (1-5): ", 1, 5);
+            bool rented = ReadBool("Чи здано (так/ні): ");
+            int districtId = ReadInt("Код району (1-5): ", 1, 5);
+
+            // Записуємо в масиви
             ids[count] = nextId;
             addresses[count] = address;
             rooms[count] = roomCount;
@@ -124,6 +134,106 @@ namespace HousingRental
             Console.WriteLine($"\nДодано оголошення №{ids[count - 1]}.");
         }
 
+        // Виведення таблиці
+        static void PrintAllListings(
+            int[] ids,
+            string[] addresses,
+            int[] rooms,
+            double[] areas,
+            int[] floors,
+            double[] monthlyPrices,
+            DateTime[] publishDates,
+            bool[] isRented,
+            int[] districtIds,
+            int count)
+        {
+            if (count == 0)
+            {
+                Console.WriteLine("Записів поки немає.");
+                return;
+            }
+
+            Console.WriteLine(
+                $"{"№",3} | {"Адреса",-24} | {"Кімн",4} | {"Площа",7} | {"Пов",3} | {"Ціна, грн",10} | {"Дата",10} | {"Здано",5} | {"Район",5}");
+            Console.WriteLine(new string('-', 95));
+
+            for (int i = 0; i < count; i++)
+            {
+                string rentedMark = isRented[i] ? "так" : "ні";
+                Console.WriteLine(
+                    $"{ids[i],3} | {addresses[i],-24} | {rooms[i],4} | {areas[i],7:F1} | {floors[i],3} | {monthlyPrices[i],10:F2} | {publishDates[i],10:dd.MM.yyyy} | {rentedMark,5} | {districtIds[i],5}");
+            }
+
+            Console.WriteLine($"\nЗаписів: {count}.");
+        }
+
+        // Готові тестові записи
+        static void SeedTestListings(
+            int[] ids,
+            string[] addresses,
+            int[] rooms,
+            double[] areas,
+            int[] floors,
+            double[] monthlyPrices,
+            DateTime[] publishDates,
+            bool[] isRented,
+            int[] districtIds,
+            ref int count,
+            ref int nextId,
+            int capacity)
+        {
+            string[] sampleAddresses =
+            {
+                "вул. Корзо, 12",
+                "пр. Свободи, 34",
+                "вул. Минайська, 18",
+                "вул. Капушанська, 45",
+                "вул. Собранецька, 80",
+                "вул. Легоцького, 25"
+            };
+            int[] sampleRooms = { 2, 1, 3, 2, 1, 2 };
+            double[] sampleAreas = { 54.5, 38.0, 76.0, 50.0, 40.0, 62.0 };
+            int[] sampleFloors = { 3, 5, 4, 2, 7, 6 };
+            double[] samplePrices = { 14500, 10500, 18000, 12000, 13000, 15500 };
+            DateTime[] sampleDates =
+            {
+                new DateTime(2026, 10, 10),
+                new DateTime(2026, 10, 15),
+                new DateTime(2026, 10, 20),
+                new DateTime(2026, 11, 1),
+                new DateTime(2026, 11, 12),
+                new DateTime(2026, 11, 25)
+            };
+            bool[] sampleRented = { false, true, false, false, true, false };
+            int[] sampleDistricts = { 1, 2, 3, 2, 1, 4 };
+
+            int added = 0;
+            for (int i = 0; i < sampleAddresses.Length; i++)
+            {
+                if (count == capacity)
+                {
+                    Console.WriteLine("Сховище заповнене, решту не додано.");
+                    break;
+                }
+
+                ids[count] = nextId;
+                addresses[count] = sampleAddresses[i];
+                rooms[count] = sampleRooms[i];
+                areas[count] = sampleAreas[i];
+                floors[count] = sampleFloors[i];
+                monthlyPrices[count] = samplePrices[i];
+                publishDates[count] = sampleDates[i];
+                isRented[count] = sampleRented[i];
+                districtIds[count] = sampleDistricts[i];
+
+                count++;
+                nextId++;
+                added++;
+            }
+
+            Console.WriteLine($"Додано тестових записів: {added}. Усього: {count}.");
+        }
+
         static string ReadText(string prompt, int minLength)
         {
             while (true)
@@ -135,9 +245,11 @@ namespace HousingRental
                 {
                     return input;
                 }
-                Console.WriteLine($"Помилка: рядок не може бути порожнім і має містити щонайменше {minLength} символи.");
+
+                Console.WriteLine($"Потрібно щонайменше {minLength} символи.");
             }
         }
+
         static int ReadInt(string prompt, int min, int max)
         {
             while (true)
@@ -150,7 +262,7 @@ namespace HousingRental
                     return value;
                 }
 
-                Console.WriteLine($"Помилка: потрібне ціле число від {min} до {max}.");
+                Console.WriteLine($"Потрібне ціле число від {min} до {max}.");
             }
         }
 
@@ -167,7 +279,7 @@ namespace HousingRental
                     return value;
                 }
 
-                Console.WriteLine($"Помилка: потрібне число від {min} до {max}.");
+                Console.WriteLine($"Потрібне число від {min} до {max}.");
             }
         }
 
@@ -186,11 +298,11 @@ namespace HousingRental
                         return date;
                     }
 
-                    Console.WriteLine($"Помилка: дата має бути від 01.01.2000 до {DateTime.Today:dd.MM.yyyy}.");
+                    Console.WriteLine($"Дата має бути від 01.01.2000 до {DateTime.Today:dd.MM.yyyy}.");
                 }
                 else
                 {
-                    Console.WriteLine("Помилка: введіть коректну дату у форматі дд.мм.рррр (наприклад, 15.10.2026).");
+                    Console.WriteLine("Введіть дату у форматі дд.мм.рррр.");
                 }
             }
         }
@@ -212,13 +324,13 @@ namespace HousingRental
                     return false;
                 }
 
-                Console.WriteLine("Помилка: введіть «так» або «ні».");
+                Console.WriteLine("Введіть «так» або «ні».");
             }
         }
 
         static void Pause()
         {
-            Console.WriteLine("\nНатисніть будь-яку клавішу, щоб продовжити...");
+            Console.WriteLine("\nНатисніть будь-яку клавішу...");
             Console.ReadKey(true);
         }
 
