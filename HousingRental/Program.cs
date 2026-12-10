@@ -1,16 +1,16 @@
 ﻿using System;
 using System.Text;
 namespace HousingRental
-{
-    internal class Program
-    {
-        static void Main(string[] args)
-        {
-            Console.OutputEncoding = Encoding.UTF8;
+{ internal class Program
+    { static void Main(string[] args)
+        { Console.OutputEncoding = Encoding.UTF8;
+
             const int Capacity = 100;
             double[] rentPrices = new double[Capacity];
             int count = 0;
+
             bool running = true;
+
             while (running)
             {
                 ShowMenu();
@@ -49,6 +49,15 @@ namespace HousingRental
                         ShowValueVsReferenceDemo();
                         Pause();
                         break;
+                    case "8":
+                        PrintPrices(rentPrices, count);
+                        if (count > 0)
+                        {
+                            int number = ReadInt("Номер запису для видалення (від 1 до 100): ", 1, Capacity);
+                            RemoveAt(rentPrices, ref count, number - 1);
+                        }
+                        Pause();
+                        break;
                     case "0":
                         running = false;
                         break;
@@ -71,6 +80,7 @@ namespace HousingRental
             Console.WriteLine("5 - показати всі ціни оренди");
             Console.WriteLine("6 - показати статистику");
             Console.WriteLine("7 - дослід: значимий і посилальний типи");
+            Console.WriteLine("8 - видалити ціну за номером");
             Console.WriteLine("0 - вихід");
             Console.Write("Ваш вибір: ");
         }
@@ -103,16 +113,19 @@ namespace HousingRental
             {
                 Console.Write(prompt);
                 string input = Console.ReadLine();
+
                 if (!int.TryParse(input, out int value))
                 {
                     Console.WriteLine("Помилка: введіть ціле число.");
                     continue;
                 }
+
                 if (value < min || value > max)
                 {
                     Console.WriteLine($"Помилка: число має бути від {min} до {max}.");
                     continue;
                 }
+
                 return value;
             }
         }
@@ -132,7 +145,6 @@ namespace HousingRental
                     Console.WriteLine($"Помилка: число має бути від {min} до {max}.");
                     continue;
                 }
-
                 return value;
             }
         }
@@ -146,7 +158,6 @@ namespace HousingRental
             double from = ReadDouble("Початкова площа (м², від 10 до 500): ", 10.0, 500.0);
             double to = ReadDouble($"Кінцева площа (м², від {from} до 1000): ", from, 1000.0);
             double step = ReadDouble("Крок зміни площі (від 0,5 до 100): ", 0.5, 100.0);
-
             Console.WriteLine();
             PrintRentTable(from, to, step);
         }
@@ -232,13 +243,11 @@ namespace HousingRental
             }
             Console.WriteLine($"{"№",4} | {"Ціна оренди, грн",16}");
             Console.WriteLine("-----+------------------");
-
             for (int i = 0; i < count; i++)
             {
                 Console.WriteLine($"{i + 1,4} | {values[i],16:F2}");
             }
         }
-        // Пошук найбільшої ціни та її номера через out
         static void FindMaxPrice(double[] values, int count, out double maxPrice, out int maxNumber)
         {
             if (count <= 0)
@@ -249,7 +258,6 @@ namespace HousingRental
             }
             maxPrice = values[0];
             maxNumber = 1;
-
             for (int i = 1; i < count; i++)
             {
                 if (values[i] > maxPrice)
@@ -259,6 +267,7 @@ namespace HousingRental
                 }
             }
         }
+        // Обчислення суми та середнього значення через out
         static void CalculateStatistics(double[] values, int count, out double sum, out double average)
         {
             sum = 0;
@@ -269,6 +278,7 @@ namespace HousingRental
 
             average = count > 0 ? sum / count : 0;
         }
+        // Виведення статистики по масиву
         static void ShowStatistics(double[] values, int count)
         {
             if (count == 0)
@@ -295,11 +305,10 @@ namespace HousingRental
             Console.WriteLine($"Всередині ChangeFirstElement: prices[0] = {prices[0]}");
         }
 
-        // Виведення результатів 
+        // Виведення результатів
         static void ShowValueVsReferenceDemo()
         {
             Console.WriteLine("=== Дослід: значимий і посилальний типи ===\n");
-
             int singlePrice = 5000;
             Console.WriteLine($"До виклику TryChangeInt: singlePrice = {singlePrice}");
             TryChangeInt(singlePrice);
@@ -308,6 +317,24 @@ namespace HousingRental
             Console.WriteLine($"До виклику ChangeFirstElement: samplePrices[0] = {samplePrices[0]}");
             ChangeFirstElement(samplePrices);
             Console.WriteLine($"Після виклику ChangeFirstElement: samplePrices[0] = {samplePrices[0]}");
+        }
+        // Видалення елемента за індексом зі зсувом решти вліво
+        static void RemoveAt(double[] values, ref int count, int index)
+        {
+            if (index < 0 || index >= count)
+            {
+                Console.WriteLine("Помилка: запису з таким номером не існує.");
+                return;
+            }
+            double removedValue = values[index];
+            for (int i = index; i < count - 1; i++)
+            {
+                values[i] = values[i + 1];
+            }
+            count--;
+            values[count] = 0;
+
+            Console.WriteLine($"Видалено запис №{index + 1} ({removedValue:F2} грн). Залишилося записів: {count}.");
         }
     }
 }
