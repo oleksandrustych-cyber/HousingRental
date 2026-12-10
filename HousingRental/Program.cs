@@ -29,7 +29,7 @@ namespace HousingRental
                         Pause();
                         break;
                     case "2":
-                        Console.WriteLine("Поки не зроблено.");
+                        ShowRentTable();
                         Pause();
                         break;
                     case "3":
@@ -72,6 +72,23 @@ namespace HousingRental
             Console.WriteLine("7. DateTime дата публікації");
             Console.WriteLine("8. bool чи здано");
             Console.WriteLine("9. int код (район з довідника)");
+        }
+
+        static void ShowRentTable()
+        {
+            Console.WriteLine("Вартість оренди залежно від площі\n");
+
+            double from = 30.0;
+            double to = 47.5;
+            double step = 2.5;
+
+            Console.WriteLine($"{"Площа",10}{"Ціна",12}");
+
+            for (double area = from; area <= to + 1e-9; area += step)
+            {
+                double price = area * 200;
+                Console.WriteLine($"{area,10:F2}{price,12:F2}");
+            }
         }
     }
 }
