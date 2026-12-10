@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Text;
-
 namespace HousingRental
 {
     internal class Program
@@ -9,7 +8,6 @@ namespace HousingRental
         {
             Console.OutputEncoding = Encoding.UTF8;
             bool running = true;
-
             while (running)
             {
                 ShowMenu();
@@ -25,10 +23,8 @@ namespace HousingRental
                     default: Console.WriteLine("Немає такого пункту."); Pause(); break;
                 }
             }
-
             Console.WriteLine("До побачення.");
         }
-
         static void ShowMenu()
         {
             Console.WriteLine("Оренда житла");
@@ -38,21 +34,18 @@ namespace HousingRental
             Console.WriteLine("0 - вихід");
             Console.Write("Ваш вибір: ");
         }
-
         static void Pause()
         {
             Console.WriteLine("\nНатисніть будь-яку клавішу...");
             Console.ReadKey(true);
             Console.Clear();
         }
-
         static void ShowAbout()
         {
             Console.WriteLine("Тема 27: Оренда житла");
             Console.WriteLine("Головна сутність: Оголошення");
             Console.WriteLine("Довідник: Район");
             Console.WriteLine("Підсумок: середня ціна за квадратний метр по районах\n");
-
             Console.WriteLine("Поля сутності Оголошення:");
             Console.WriteLine("1. int код");
             Console.WriteLine("2. string адреса");
@@ -64,7 +57,6 @@ namespace HousingRental
             Console.WriteLine("8. bool чи здано");
             Console.WriteLine("9. int код (район з довідника)");
         }
-
         static int ReadInt(string prompt, int min, int max)
         {
             while (true)
@@ -87,7 +79,6 @@ namespace HousingRental
                 return value;
             }
         }
-
         static double ReadDouble(string prompt, double min, double max)
         {
             while (true)
@@ -100,7 +91,6 @@ namespace HousingRental
                     Console.WriteLine("Помилка: введіть дійсне число.");
                     continue;
                 }
-
                 if (value < min || value > max)
                 {
                     Console.WriteLine($"Помилка: число має бути від {min} до {max}.");
@@ -110,16 +100,15 @@ namespace HousingRental
                 return value;
             }
         }
-
         static double CalculateRent(double area, double pricePerSqm)
         {
             return area * pricePerSqm;
         }
 
+        // Зчитування параметрів і запуск побудови таблиці оренди
         static void ShowRentTable()
         {
             Console.WriteLine("Вартість оренди залежно від площі\n");
-
             double from = ReadDouble("Початкова площа (м², від 10 до 500): ", 10.0, 500.0);
             double to = ReadDouble($"Кінцева площа (м², від {from} до 1000): ", from, 1000.0);
             double step = ReadDouble("Крок зміни площі (від 0,5 до 100): ", 0.5, 100.0);
@@ -127,7 +116,6 @@ namespace HousingRental
             Console.WriteLine();
             PrintRentTable(from, to, step);
         }
-
         static void PrintRentTable(double from, double to, double step)
         {
             if (step <= 0 || from > to)
@@ -135,10 +123,8 @@ namespace HousingRental
                 Console.WriteLine("Помилка: некоректні межі або крок табулювання.");
                 return;
             }
-
             double pricePerSqm = 200.0;
             Console.WriteLine($"{"Площа",9}{"Ціна",12}");
-
             for (double area = from; area <= to + 1e-9; area += step)
             {
                 double price = CalculateRent(area, pricePerSqm);
@@ -146,37 +132,42 @@ namespace HousingRental
             }
         }
 
+        // Зчитування розмірів і запуск побудови таблиці квартир по районах
         static void ShowRoomsTable()
         {
             Console.WriteLine("Кількість квартир по районах\n");
-
             int rows = ReadInt("Кількість районів (рядків, від 1 до 20): ", 1, 20);
             int cols = ReadInt("Кількість варіантів кімнат (стовпців, від 1 до 10): ", 1, 10);
-
             Console.WriteLine();
+            PrintRoomsTable(rows, cols);
+        }
+        static void PrintRoomsTable(int rows, int cols)
+        {
+            if (rows <= 0 || cols <= 0)
+            {
+                Console.WriteLine("Немає даних для виведення.");
+                return;
+            }
 
+            // Виведення заголовка таблиці
             Console.Write($"{"",-10}");
             for (int col = 1; col <= cols; col++)
             {
                 Console.Write($"{col + " кімн.",10}");
             }
             Console.WriteLine($"{"Разом",10}");
-
             for (int row = 1; row <= rows; row++)
             {
                 int rowSum = 0;
                 Console.Write($"{"Район " + row,-10}");
-
                 for (int col = 1; col <= cols; col++)
                 {
                     int count = row + col;
                     rowSum += count;
                     Console.Write($"{count,10}");
                 }
-
                 Console.WriteLine($"{rowSum,10}");
             }
-
             Console.Write($"{"Разом",-10}");
             int total = 0;
 
@@ -190,7 +181,6 @@ namespace HousingRental
                 total += colSum;
                 Console.Write($"{colSum,10}");
             }
-
             Console.WriteLine($"{total,10}");
         }
     }
