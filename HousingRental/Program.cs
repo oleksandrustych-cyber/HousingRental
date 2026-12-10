@@ -12,56 +12,44 @@ namespace HousingRental
 
             while (running)
             {
-                Console.WriteLine("Оренда житла");
-                Console.WriteLine("1 - довідка про тему");
-                Console.WriteLine("2 - таблиця вартості оренди від площі");
-                Console.WriteLine("3 - таблиця квартир по районах");
-                Console.WriteLine("0 - вихід");
-                Console.Write("Ваш вибір: ");
-
+                ShowMenu();
                 string choice = Console.ReadLine();
                 Console.WriteLine();
 
                 switch (choice)
                 {
-                    case "1":
-                        ShowAbout();
-                        Pause();
-                        break;
-                    case "2":
-                        ShowRentTable();
-                        Pause();
-                        break;
-                    case "3":
-                        ShowRoomsTable();
-                        Pause();
-                        break;
-                    case "0":
-                        running = false;
-                        Console.WriteLine("До побачення.");
-                        break;
-                    default:
-                        Console.WriteLine("Немає такого пункту.");
-                        Pause();
-                        break;
+                    case "1": ShowAbout(); Pause(); break;
+                    case "2": ShowRentTable(); Pause(); break;
+                    case "3": ShowRoomsTable(); Pause(); break;
+                    case "0": running = false; break;
+                    default: Console.WriteLine("Немає такого пункту."); Pause(); break;
                 }
             }
+
+            Console.WriteLine("До побачення.");
         }
 
+        static void ShowMenu()
+        {
+            Console.WriteLine("Оренда житла");
+            Console.WriteLine("1 - довідка про тему");
+            Console.WriteLine("2 - таблиця вартості оренди від площі");
+            Console.WriteLine("3 - таблиця квартир по районах");
+            Console.WriteLine("0 - вихід");
+            Console.Write("Ваш вибір: ");
+        }
         static void Pause()
         {
             Console.WriteLine("\nНатисніть будь-яку клавішу...");
             Console.ReadKey(true);
             Console.Clear();
         }
-
         static void ShowAbout()
         {
             Console.WriteLine("Тема 27: Оренда житла");
             Console.WriteLine("Головна сутність: Оголошення");
             Console.WriteLine("Довідник: Район");
             Console.WriteLine("Підсумок: середня ціна за квадратний метр по районах\n");
-
             Console.WriteLine("Поля сутності Оголошення:");
             Console.WriteLine("1. int код");
             Console.WriteLine("2. string адреса");
@@ -73,45 +61,49 @@ namespace HousingRental
             Console.WriteLine("8. bool чи здано");
             Console.WriteLine("9. int код (район з довідника)");
         }
-
+        static double CalculateRent(double area, double pricePerSqm)
+        {
+            return area * pricePerSqm;
+        }
         static void ShowRentTable()
         {
             Console.WriteLine("Вартість оренди залежно від площі\n");
-
-            double from = 30.0;
-            double to = 47.5;
-            double step = 2.5;
-
-            Console.WriteLine($"{"Площа",10}{"Ціна",12}");
+            PrintRentTable(30.0, 47.5, 2.5);
+        }
+        static void PrintRentTable(double from, double to, double step)
+        {
+            if (step <= 0 || from > to)
+            {
+                Console.WriteLine("Помилка: некоректні межі або крок табулювання.");
+                return;
+            }
+            double pricePerSqm = 200.0;
+            Console.WriteLine($"{"Площа",9}{"Ціна",12}");
 
             for (double area = from; area <= to + 1e-9; area += step)
             {
-                double price = area * 200;
-                Console.WriteLine($"{area,10:F2}{price,12:F2}");
+                double price = CalculateRent(area, pricePerSqm);
+                Console.WriteLine($"{area,9:F2}{price,12:F2}");
             }
         }
-
         static void ShowRoomsTable()
         {
             Console.WriteLine("Кількість квартир по районах\n");
-
             Console.Write("Кількість районів (рядків): ");
             if (!int.TryParse(Console.ReadLine(), out int rows) || rows <= 0)
             {
                 Console.WriteLine("Помилка: введіть число більше нуля.");
                 return;
             }
-
             Console.Write("Кількість варіантів кімнат (стовпців): ");
             if (!int.TryParse(Console.ReadLine(), out int cols) || cols <= 0)
             {
                 Console.WriteLine("Помилка: введіть число більше нуля.");
                 return;
             }
-
             Console.WriteLine();
 
-            Console.Write("          ");
+            Console.Write($"{"",-10}");
             for (int col = 1; col <= cols; col++)
             {
                 Console.Write($"{col + " кімн.",10}");
